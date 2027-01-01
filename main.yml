@@ -1,0 +1,67 @@
+name: Build LumaClock
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Validate project files
+        run: |
+          test -f project.yml
+          for f in LumaClockApp.swift ContentView.swift AnimatedGIFView.swift ClockPreferences.swift ClockReplacementProvider.swift LumaClockActivityAttributes.swift LumaClockWidgetBundle.swift LumaClockLiveActivity.swift; do
+            test -f "$f" || { echo "::error::Missing $f"; exit 1; }
+          done
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project LumaClock.xcodeproj \
+            -scheme LumaClock \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO | tee build-device.log
+
+      - name: Package unsigned IPA
+        run: |
+          APP="build/device/Build/Products/Release-iphoneos/LumaClock.app"
+          test -d "$APP"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../LumaClock-unsigned.ipa Payload)
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LumaClock-unsigned-ipa
+          path: build/LumaClock-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Show compiler errors
+        if: failure()
+        run: |
+          if [ -f build-device.log ]; then
+            grep -E "error:|BUILD FAILED" build-device.log | tail -80 || true
+          fi

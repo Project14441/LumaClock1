@@ -1,0 +1,72 @@
+name: LumaClock
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  LumaClock:
+    type: application
+    platform: iOS
+    sources:
+      - LumaClockApp.swift
+      - ContentView.swift
+      - AnimatedGIFView.swift
+      - ClockPreferences.swift
+      - ClockReplacementProvider.swift
+      - LumaClockActivityAttributes.swift
+    resources:
+      - fc_anime_a_0.gif
+      - fc_anime_a_1.gif
+      - fc_anime_a_2.gif
+      - fc_anime_a_3.gif
+      - fc_anime_a_4.gif
+      - fc_anime_a_5.gif
+      - fc_anime_a_6.gif
+      - fc_anime_a_7.gif
+      - fc_anime_a_8.gif
+      - fc_anime_a_9.gif
+      - fc_anime_a_colon.gif
+      - fc_anime_s_0.gif
+      - fc_anime_s_1.gif
+      - fc_anime_s_2.gif
+      - fc_anime_s_3.gif
+      - fc_anime_s_4.gif
+      - fc_anime_s_5.gif
+      - fc_anime_s_6.gif
+      - fc_anime_s_7.gif
+      - fc_anime_s_8.gif
+      - fc_anime_s_9.gif
+      - fc_anime_s_colon.gif
+      - LumaAnimeAnimated.ttf
+      - LumaAnimeStatic.ttf
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.lumaclock.ios
+        INFOPLIST_KEY_CFBundleDisplayName: LumaClock
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+    dependencies:
+      - target: LumaClockWidget
+        embed: true
+
+  LumaClockWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - LumaClockWidgetBundle.swift
+      - LumaClockLiveActivity.swift
+      - LumaClockActivityAttributes.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.lumaclock.ios.widget
+        INFOPLIST_KEY_CFBundleDisplayName: LumaClockWidget
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
